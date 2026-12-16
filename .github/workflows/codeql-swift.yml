@@ -46,10 +46,7 @@ jobs:
         uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: swift
-          build-mode: manual
-      # Only the library: a plain `swift build` also compiles swift-openapi-generator and its dependencies.
-      - name: Build
-        run: swift build --target Rootly
+          build-mode: autobuild
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
