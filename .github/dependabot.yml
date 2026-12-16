@@ -34,6 +34,10 @@ updates:
     open-pull-requests-limit: 20
     cooldown:
       default-days: 3
+    ignore:
+      - dependency-name: "swift-actions/setup-swift"
+        update-types:
+          - "version-update:semver-major"
     groups:
       github-actions:
         patterns:
