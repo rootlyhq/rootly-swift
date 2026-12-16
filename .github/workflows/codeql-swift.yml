@@ -1,0 +1,56 @@
+name: CodeQL (swift)
+
+# The Swift sources are a generated OpenAPI client of ~340k lines, and CodeQL has to trace a full build of them.
+# Run it only when that code can change, plus a weekly full scan, so unrelated pull requests don't wait for it.
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "Sources/**"
+      - "Tests/**"
+      - "Package.swift"
+      - ".github/workflows/codeql-swift.yml"
+  pull_request:
+    branches: [master]
+    paths:
+      - "Sources/**"
+      - "Tests/**"
+      - "Package.swift"
+      - ".github/workflows/codeql-swift.yml"
+  schedule:
+    - cron: "0 11 * * 6"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Analyze (swift)
+    runs-on: macos-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: swift
+          build-mode: manual
+      # Only the library: a plain `swift build` also compiles swift-openapi-generator and its dependencies.
+      - name: Build
+        run: swift build --target Rootly
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: /language:swift
